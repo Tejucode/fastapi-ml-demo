@@ -1,13 +1,39 @@
 from fastapi import FastAPI
-from app.model import predict
+from pydantic import BaseModel
+from app.model import predict, train_and_save_model
 
-app = FastAPI(title="ML Prediction API")
+app = FastAPI(title="Real Dataset ML FastAPI Demo")
+
+# Train model at startup
+@app.on_event("startup")
+def startup_event():
+    train_and_save_model()
+
+class HouseFeatures(BaseModel):
+    MedInc: float
+    HouseAge: float
+    AveRooms: float
+    AveBedrms: float
+    Population: float
+    AveOccup: float
+    Latitude: float
+    Longitude: float
 
 @app.get("/")
 def home():
-    return {"message": "fastapi-ml-demo is up and running"}
+    return {"message": "Real Dataset ML API is running"}
 
-@app.get("/predict")
-def predict_value(x: float):
-    prediction = predict(x)
-    return {"input": x, "prediction": prediction}
+@app.post("/predict")
+def predict_house_price(data: HouseFeatures):
+    features = [
+        data.MedInc,
+        data.HouseAge,
+        data.AveRooms,
+        data.AveBedrms,
+        data.Population,
+        data.AveOccup,
+        data.Latitude,
+        data.Longitude
+    ]
+    result = predict(features)
+    return {"predicted_price": result}
