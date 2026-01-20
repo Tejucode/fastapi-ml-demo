@@ -21,7 +21,7 @@ class HouseFeatures(BaseModel):
 
 @app.get("/")
 def home():
-    return {"message": "Real Dataset ML API is running"}
+    return {"message": "California House Dataset ML API is running"}
 
 @app.post("/predict")
 def predict_house_price(data: HouseFeatures):
